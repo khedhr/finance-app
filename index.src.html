@@ -5,6 +5,8 @@
 <style>
 /* ---- Pocket Ledger look: night plum with a gold coin accent, a stitched "pocket" card, coin buttons and a docked tab bar ---- */
 :root {
+  --screen: 390px; /* iPhone 13 Pro width; the only screen this layout is made for */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
   --bg: #f5f2fa; --surface: #ffffff; --surface2: #f0ebf8; --fg: #1d1828; --muted: #6e6780; --line: #e5dfef; --field: #f3eff9;
   --accent: #6c4fd1; --accent-soft: #ece6fb; --gold: #c08a12; --coin: #f2c14e; --coin-ink: #2a1d05;
   --income: #1f8a55; --expense: #c94a37; --warn: #b7791f;
@@ -12,7 +14,7 @@
   --c1: #0f6b5c; --c2: #d08a2e; --c3: #5872c4; --c4: #b2452f; --c5: #8a5aa8; --c6: #3e9bb3; --c7: #7a8a3a; --c8: #a0627a; --c9: #2f8f6f; --c10: #6b6f86; --c11: #c06c1f; --c12: #2d7fb8; --c13: #9c4f96; --c14: #4f8a35;
   --side-hover: rgba(0,0,0,.05); --side-active: #ece6fb; --surface-dim: rgba(255,255,255,.35);
   --tab-bg: rgba(255,255,255,.86); --shadow: 0 10px 30px rgba(40, 20, 90, .12);
-  --tabh: calc(92px + env(safe-area-inset-bottom, 0px));
+  --tabh: calc(92px + var(--safe-b));
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -39,7 +41,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 0.9375rem; line-height: 1.5; }
-html { font-size: 16px; } html[data-text="large"] { font-size: 18px; } html[data-text="xl"] { font-size: 20px; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } html[data-text="large"] { font-size: 18px; } html[data-text="xl"] { font-size: 20px; }
 .rate-big { font-family: var(--mono); font-size: 1.25rem; font-weight: 600; margin: 0; }
 .conv { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center; }
 .conv label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
@@ -47,9 +49,9 @@ html { font-size: 16px; } html[data-text="large"] { font-size: 18px; } html[data
 #myRate { width: 9em; }
 html, body { height: 100%; }
 body { margin: 0; }
-.wrap { display: flex; min-height: 100%; }
+.wrap { display: flex; min-height: 100%; width: 100%; max-width: var(--screen); margin: 0 auto; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.page { width: 100%; max-width: 780px; margin: 0 auto; padding-block: 8px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; align-content: start; }
+.page { width: 100%; padding: 8px 16px 40px; display: grid; gap: 16px; align-content: start; }
 .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .iconbtn.plain { border: 0; background: transparent; display: grid; place-items: center; color: var(--fg); }
 .iconbtn.plain:hover { background: var(--side-hover); }
@@ -145,7 +147,6 @@ form.add { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap:
 form.add .f { display: grid; gap: 4px; min-width: 0; }
 form.add input, form.add select { width: 100%; border: 1px solid var(--line); background: var(--field); border-radius: 8px; padding: 8px 10px; }
 .f-type { grid-column: span 6; } .f-amt { grid-column: span 2; } .f-cat { grid-column: span 2; } .f-date { grid-column: span 2; } .f-note { grid-column: span 4; } .f-go { grid-column: span 2; align-self: end; }
-@media (max-width: 520px) { .f-amt, .f-cat, .f-date { grid-column: span 3; } .f-date { grid-column: span 6; } .f-note, .f-go { grid-column: span 6; } }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; width: fit-content; }
 .seg button { border: 0; background: transparent; padding: 7px 16px; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"].e { background: var(--expense); color: var(--surface); }
@@ -156,9 +157,9 @@ form.add input, form.add select { width: 100%; border: 1px solid var(--line); ba
 .mic.on { background: var(--expense); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px var(--accent-soft); } }
 @media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } }
-.debt-add { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.debt-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; }
 .debt-add input { width: 100%; border: 1px solid var(--line); background: var(--field); border-radius: 8px; padding: 8px 10px; }
-@media (max-width: 420px) { .debt-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .debt-add .primary { grid-column: 1 / -1; } }
+.debt-add .primary { grid-column: 1 / -1; }
 .debt-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .debt-totals div { background: var(--field); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
 .debt-totals .num { font-size: 1.15rem; }
@@ -191,10 +192,7 @@ form.add input, form.add select { width: 100%; border: 1px solid var(--line); ba
 .setting { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .panel-head + .setting { border-top: 0; padding-top: 0; }
 .setting .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.setting input[type=password], .setting input[type=time] { border: 1px solid var(--line); background: var(--field); border-radius: 8px; padding: 7px 10px; font-family: var(--mono); width: 9em; }
-.switch { display: flex; gap: 8px; align-items: center; font-weight: 500; }
-.switch input { width: 18px; height: 18px; accent-color: var(--accent); }
-#setMsg.ok { color: var(--income); } #setMsg.bad { color: var(--expense); }
+.setting input[type=password] { border: 1px solid var(--line); background: var(--field); border-radius: 8px; padding: 7px 10px; font-family: var(--mono); width: 9em; }
 .ai-badge { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
 #aiMsg.ok { color: var(--income); } #aiMsg.bad { color: var(--expense); }
 .err { color: var(--expense); font-size: 0.85rem; min-height: 1.2em; margin: -4px 0 0; }
@@ -229,8 +227,7 @@ form.add input, form.add select { width: 100%; border: 1px solid var(--line); ba
 .empty { color: var(--muted); padding: 18px 0; text-align: center; }
 
 
-.donut-wrap { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; align-items: center; }
-@media (max-width: 420px) { .donut-wrap { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.donut-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; justify-items: center; }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; width: 100%; }
 .legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 svg text { fill: var(--muted); font-family: var(--mono); font-size: 10px; }
@@ -245,13 +242,17 @@ body { background: radial-gradient(130% 55% at 100% -8%, var(--glow), transparen
 .ghost { border-radius: 12px; }
 .seg { border-radius: 12px; background: var(--surface); }
 .page { padding-bottom: calc(var(--tabh) + 24px); }
-.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; gap: 10px; max-width: 780px; width: 100%; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); background: linear-gradient(to bottom, var(--bg) 70%, transparent); }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.topbar { position: sticky; top: var(--safe-t); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; margin: var(--safe-t) 0 0; padding: 10px 16px 6px; background: linear-gradient(to bottom, var(--bg) 70%, transparent); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--safe-t); z-index: 10; background: var(--bg); }
 .topbar h1 { font-size: 1.6rem; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.02em; }
 .topbar .iconbtn { border-radius: 12px; background: var(--surface); border-color: var(--line); display: grid; place-items: center; }
 .topbar .iconbtn[aria-current="page"] { color: var(--accent); border-color: var(--accent); }
-.month span { font-size: .9rem; min-width: 6.6em; }
-@media (max-width: 400px) { .topbar h1 { font-size: 1.3rem; } .month span { min-width: 5.6em; font-size: .82rem; } .month .iconbtn { width: 32px; height: 32px; } }
+/* fixed sizes here, so the title and month always fit side by side, also with extra large text */
+.topbar h1 { font-size: 21px; }
+.month { gap: 0; }
+.month span { min-width: 74px; font-size: 13px; }
+.topbar .iconbtn { width: 44px; height: 44px; }
+.topbar .month .iconbtn { width: 36px; border: 0; background: transparent; font-size: 22px; }
 
 /* hero "pocket" card */
 .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px 20px 18px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(242,193,78,.28), transparent 55%), linear-gradient(150deg, var(--hero-a), var(--hero-b)); box-shadow: var(--shadow); display: grid; gap: 12px; }
@@ -268,7 +269,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* category tiles */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 620px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tile { --cc: var(--c8); position: relative; display: grid; justify-items: start; gap: 6px; text-align: left; border: 1px solid var(--line); border: 1px solid color-mix(in srgb, var(--cc) 24%, var(--line)); background: var(--surface); background: linear-gradient(165deg, color-mix(in srgb, var(--cc) 15%, var(--surface)), var(--surface) 75%); border-radius: 22px; padding: 12px 12px 14px; min-height: 112px; color: var(--fg); overflow: hidden; }
 .tile .ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; color: var(--cc); background: var(--surface2); background: color-mix(in srgb, var(--cc) 20%, transparent); }
 .tile .ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -286,9 +286,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .savecard .stat .num { font-size: 1.3rem; }
 
 /* chat sits above the tab bar */
-.chatpage { min-height: calc(var(--app-h, 100dvh) - 64px - var(--tabh) + 24px); display: flex; flex-direction: column; gap: 0; padding-bottom: 0; }
+.chatpage { min-height: calc(var(--app-h, 100dvh) - 60px - var(--safe-t)); display: flex; flex-direction: column; gap: 0; padding-bottom: 0; }
 .chatpage[hidden] { display: none !important; }
-html.embedded .chatpage { height: calc(var(--app-h, 100dvh) - 64px - var(--tabh)); min-height: 0; overflow: hidden; }
+html.embedded .chatpage { height: calc(var(--app-h, 100dvh) - 60px - var(--safe-t) - var(--tabh)); min-height: 0; overflow: hidden; }
 .composer { position: sticky; bottom: var(--tabh); display: grid; gap: 4px; padding: 12px 0 10px; background: linear-gradient(to bottom, transparent, var(--bg) 18px); }
 .composer-box { border-radius: 26px; }
 .composer .send { background: var(--coin); color: var(--coin-ink); }
@@ -298,7 +298,7 @@ html.embedded .chatpage { height: calc(var(--app-h, 100dvh) - 64px - var(--tabh)
 html.embedded .page:not(.chatpage) { padding-bottom: calc(var(--tabh) + 24px); }
 
 /* floating tab bar */
-.tabbar { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100vw - 24px)); height: 70px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: var(--tab-bg); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: 0 6px; }
+.tabbar { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); bottom: calc(10px + var(--safe-b)); height: 70px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: var(--tab-bg); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: 0 6px; }
 .tab { display: grid; justify-items: center; gap: 3px; color: var(--muted); text-decoration: none; font-size: .68rem; font-weight: 600; padding: 8px 0 6px; position: relative; min-width: 0; }
 .tab svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -313,7 +313,7 @@ html.embedded .page:not(.chatpage) { padding-bottom: calc(var(--tabh) + 24px); }
 
 /* add / edit sheet with a number pad */
 .sheet-scrim { position: fixed; inset: 0; z-index: 69; background: rgba(8, 5, 16, .55); animation: fadeIn .2s ease-out; }
-.sheet { position: fixed; z-index: 70; left: 50%; bottom: 0; transform: translateX(-50%); width: min(560px, 100vw); max-height: 94dvh; overflow-y: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 40px rgba(0,0,0,.3); display: grid; gap: 10px; animation: sheetUp .26s cubic-bezier(.2,.9,.3,1); overscroll-behavior: contain; }
+.sheet { position: fixed; z-index: 70; left: 50%; bottom: 0; transform: translateX(-50%); width: min(var(--screen), 100vw); max-height: calc(100dvh - var(--safe-t) - 8px); overflow-y: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 8px 16px calc(16px + var(--safe-b)); box-shadow: 0 -10px 40px rgba(0,0,0,.3); display: grid; gap: 10px; animation: sheetUp .26s cubic-bezier(.2,.9,.3,1); overscroll-behavior: contain; }
 @keyframes sheetUp { from { transform: translate(-50%, 40px); opacity: 0; } }
 .grab { width: 40px; height: 5px; border-radius: 99px; background: var(--line); margin: 0 auto 2px; }
 .sheet-head { display: flex; align-items: center; gap: 10px; }
@@ -337,7 +337,7 @@ html.embedded .page:not(.chatpage) { padding-bottom: calc(var(--tabh) + 24px); }
 .quickdates button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 99px; padding: 4px 12px; font-size: .82rem; font-weight: 600; }
 .quickdates button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .sheet .go-row .primary { padding: 13px 14px; font-size: 1rem; border-radius: 16px; }
-.toast { position: fixed; left: 50%; bottom: calc(var(--tabh) + 8px); transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 14px; background: var(--fg); color: var(--bg); padding: 10px 10px 10px 16px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: calc(100vw - 32px); font-size: .92rem; animation: toastIn .2s ease-out; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabh) + 8px); transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 14px; background: var(--fg); color: var(--bg); padding: 10px 10px 10px 16px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: min(calc(var(--screen) - 32px), calc(100vw - 32px)); font-size: .92rem; animation: toastIn .2s ease-out; }
 :root[data-theme="dark"] .toast button { color: #6c4fd1; }
 .sync-line { display: flex; align-items: center; gap: 8px; }
 .sync-line::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--income); flex: none; }
@@ -363,7 +363,7 @@ html[data-view="chat"] .toast { bottom: calc(var(--tabh) + 78px); }
 html.embedded .composer { position: relative; bottom: auto; }
 
 /* calmer home + docked tab bar */
-:root { --tabh: calc(68px + env(safe-area-inset-bottom, 0px)); }
+:root { --tabh: calc(68px + var(--safe-b)); }
 .hero { gap: 10px; padding: 18px 20px; border-radius: 24px; }
 .hero::after { inset: 6px; border-radius: 19px; }
 .hero-big { font-size: 1.9rem; font-weight: 700; }
@@ -380,9 +380,8 @@ html.embedded .composer { position: relative; bottom: auto; }
 .tile .am { font-family: var(--body); font-size: .8rem; margin-top: -6px; }
 .savecard .stat .num { font-size: 1.1rem; font-family: var(--body); font-weight: 600; }
 .banner { font-size: .85rem; border-radius: 14px; }
-.tabbar { left: 0; right: 0; bottom: 0; transform: none; width: 100%; height: auto; border-radius: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
+.tabbar { left: 50%; bottom: 0; transform: translateX(-50%); width: min(var(--screen), 100vw); height: auto; border-radius: 0; border: 0; border-top: 1px solid var(--line); box-shadow: none; padding: 6px 8px calc(6px + var(--safe-b)); background: var(--surface); }
 .tabbar > .tab { max-width: 120px; justify-self: center; width: 100%; }
-@media (min-width: 620px) { .tabbar { padding-left: calc(50% - 280px); padding-right: calc(50% - 280px); } }
 .tab.ask { margin-top: 0; gap: 3px; }
 .tab.ask .bubble { width: 23px; height: 23px; background: none; box-shadow: none; color: inherit; }
 .tab.ask .bubble svg { width: 23px; height: 23px; color: inherit !important; stroke-width: 1.8; }
@@ -439,6 +438,21 @@ html.embedded .composer { position: relative; bottom: auto; }
 .acctlist .an-in { flex: 1 1 0; width: 0; min-width: 0; }
 .acctlist .st-in { flex: 0 1 9em; width: 9em; min-width: 0; font-family: var(--mono); }
 #fAcct { min-width: 0; max-width: 100%; }
+
+/* fit to the iPhone 13 Pro: nothing wider than the screen at any text size, and buttons big enough for a thumb */
+.panel { padding: 16px; }
+.composer { grid-template-columns: minmax(0, 1fr); }
+.composer .mic, .composer .send, #sheetClose, #moveClose { width: 44px; height: 44px; }
+.hero-big { font-size: min(1.9rem, 32px); }
+.hero-row b, .acct b { font-size: min(.9rem, 15px); }
+.movebtn, .seg-tabs button, .seg-tabs a, .quickdates button, .sheet .quickdates button { min-height: 36px; }
+.list li { gap: 6px; }
+.list .edit, .list .del { width: 36px; min-height: 44px; padding: 0; }
+.list .num { font-size: min(.9rem, 16px); }
+.goals .top { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.seg { max-width: 100%; }
+.catlist { grid-template-columns: minmax(0, 1fr); }
+.catlist input { width: 0; }
 </style>
 
 <div class="wrap">
@@ -679,20 +693,8 @@ html.embedded .composer { position: relative; bottom: auto; }
       </section>
 
       <section class="panel">
-        <div class="panel-head"><h2>Daily reminder</h2></div>
-        <div class="setting">
-          <div class="row">
-            <label class="switch"><input type="checkbox" id="remind"> Remind me to log my spending at</label>
-            <input type="time" id="remindTime" value="20:00" aria-label="Reminder time">
-          </div>
-          <span class="small" id="remindNote"></span>
-        </div>
-        <p class="small" id="setMsg" role="status" style="margin:0"></p>
-      </section>
-
-      <section class="panel">
         <div class="panel-head"><h2>Backup</h2></div>
-        <p class="small" style="margin:0">Save a backup now and then, for example to Google Drive or your messages, so you never lose your entries. You can also use it to move your entries to another phone.</p>
+        <p class="small" style="margin:0">Save a backup now and then, for example to iCloud Drive or your messages, so you never lose your entries. You can also use it to move your entries to another iPhone.</p>
         <div class="data-row">
           <button class="primary" type="button" id="backupBtn" style="width:auto">Save backup</button>
           <button class="ghost" type="button" id="restoreBtn">Restore from backup</button>
@@ -1485,20 +1487,14 @@ html.embedded .composer { position: relative; bottom: auto; }
     const json = JSON.stringify({ app: "pocket-ledger", version: 1, savedAt: new Date().toISOString(), ...state }, null, 1);
     try {
       const r = await saveOut(filename, json, "application/json", "Pocket Ledger backup");
-      dataMsg(r === "shared" ? "Backup ready. Pick where to keep it, like Google Drive or Files." : "Backup saved as " + filename + ".", "ok");
+      dataMsg(r === "shared" ? "Backup ready. Pick where to keep it, like Files or iCloud Drive." : "Backup saved as " + filename + ".", "ok");
     } catch (err) {
       const code = err && (err.code || err.message || "");
       if (/declined|cancel|abort/i.test(String(code) + (err && err.name || ""))) return dataMsg("Backup cancelled.");
-      dataMsg("The backup couldn't be saved here. Try again, or use the Android app.", "bad");
+      dataMsg("The backup couldn't be saved here. Try again.", "bad");
     }
   };
   async function saveOut(filename, data, mime, title) {
-    const cap = window.Capacitor;
-    if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
-      const res = await cap.nativePromise("Filesystem", "writeFile", { path: filename, data, directory: "CACHE", encoding: "utf8" });
-      await cap.nativePromise("Share", "share", { title, url: res.uri, dialogTitle: title });
-      return "shared";
-    }
     const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
     if (dl) { await dl.save({ filename, data }); return "saved"; }
     if (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.canShare) {
@@ -1525,7 +1521,7 @@ html.embedded .composer { position: relative; bottom: auto; }
     const filename = "pocket-ledger-" + key + ".csv";
     try {
       const r = await saveOut(filename, "\ufeff" + lines.join("\r\n"), "text/csv", "Pocket Ledger " + key);
-      out(r === "shared" ? "Ready. Open it with Excel or Google Sheets." : "Saved " + filename + ". It opens in Excel.", "ok");
+      out(r === "shared" ? "Ready. Open it with Numbers or Excel." : "Saved " + filename + ". It opens in Excel.", "ok");
     } catch (err) {
       if (/declined|cancel|abort/i.test(String(err && (err.code || err.message) || "") + (err && err.name || ""))) return out("Export cancelled.");
       out("The file couldn't be saved here. Try again.", "bad");
@@ -1899,33 +1895,12 @@ Rules: amounts are plain numbers ("25k" = 25000, "2 million" = 2000000). Resolve
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, listening = false;
   function micFallback(reason) {
-    const t = (reason || "Voice isn't available here.") + " Tap the message box and use the mic on your phone's keyboard instead.";
+    const t = (reason || "Voice isn't available here.") + " Tap the message box and use the mic on your iPhone keyboard instead.";
     const last = chat[chat.length - 1];
     if (!last || last.text !== t) addMsg("app", t);
     $("quick").focus();
   }
-  async function nativeListen() {
-    const C = window.Capacitor, msg = $("quickMsg");
-    try {
-      const av = await C.nativePromise("SpeechRecognition", "available", {});
-      if (!av || !av.available) return micFallback("Speech recognition isn't available on this phone.");
-      let perm = await C.nativePromise("SpeechRecognition", "checkPermissions", {});
-      if (perm.speechRecognition !== "granted") perm = await C.nativePromise("SpeechRecognition", "requestPermissions", {});
-      if (perm.speechRecognition !== "granted") return micFallback("The microphone is blocked. Allow it for Pocket Ledger in your phone settings, or");
-      $("mic").classList.add("on"); $("quick").placeholder = "Listening…";
-      const res = await C.nativePromise("SpeechRecognition", "start", { language: navigator.language || "en-US", maxResults: 1, prompt: "Say what you spent or earned", popup: true, partialResults: false });
-      $("mic").classList.remove("on"); $("quick").placeholder = PH;
-      const said = res && res.matches && res.matches[0];
-      if (said) { $("quick").value = said; sendChat(said); }
-      else addMsg("app", "I didn't hear anything. Tap the mic and try again.");
-    } catch (e) {
-      $("mic").classList.remove("on"); $("quick").placeholder = PH;
-      addMsg("app", "I didn't catch that. Tap the mic and try again.");
-    }
-  }
   $("mic").onclick = () => {
-    const C = window.Capacitor;
-    if (C && C.isNativePlatform && C.isNativePlatform() && (C.PluginHeaders || []).some(h => h.name === "SpeechRecognition")) return nativeListen();
     if (!SR) return micFallback();
     if (listening && rec) { rec.stop(); return; }
     try {
@@ -2033,38 +2008,6 @@ Rules: amounts are plain numbers ("25k" = 25000, "2 million" = 2000000). Resolve
     else if (act === "del") { const before = snap(); state.goals = state.goals.filter(x => x.id !== g.id); save(); renderGoals(); toast("Deleted goal " + g.name + ".", restore(before)); }
   };
   $("goals").onkeydown = e => { if (e.key === "Enter" && (e.target.id === "fundAmt" || e.target.id === "takeAmt")) { e.preventDefault(); const b = $("goals").querySelector('[data-act="fundsave"],[data-act="takesave"]'); if (b) b.click(); } };
-
-  // ---- native helpers ----
-  const CAP = window.Capacitor;
-  const isNative = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
-  const native = (plugin, method, opts) => CAP.nativePromise(plugin, method, opts || {});
-  const setMsg = (t, k) => { $("setMsg").textContent = t; $("setMsg").className = "small " + (k || ""); };
-
-  // ---- daily reminder ----
-  const REM_KEY = "pocket-ledger-reminder";
-  let rem = null;
-  try { rem = JSON.parse(localStorage.getItem(REM_KEY)); } catch (e) {}
-  if (rem && rem.time) $("remindTime").value = rem.time;
-  $("remind").checked = !!(rem && rem.on);
-  if (!isNative) { $("remind").disabled = true; $("remindTime").disabled = true; $("remindNote").textContent = "Reminders work in the Android app."; }
-  async function applyReminder() {
-    const on = $("remind").checked, time = $("remindTime").value || "20:00";
-    try {
-      await native("LocalNotifications", "cancel", { notifications: [{ id: 7001 }] });
-      if (on) {
-        let perm = await native("LocalNotifications", "checkPermissions");
-        if (perm.display !== "granted") perm = await native("LocalNotifications", "requestPermissions");
-        if (perm.display !== "granted") { $("remind").checked = false; setMsg("Notifications are blocked. Allow them for Pocket Ledger in your phone settings.", "bad"); return saveRem(false, time); }
-        const [hour, minute] = time.split(":").map(Number);
-        await native("LocalNotifications", "schedule", { notifications: [{ id: 7001, title: "Pocket Ledger", body: "Did you spend anything today? Take 10 seconds to log it.", schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
-        setMsg("You'll get a reminder every day at " + time + ".", "ok");
-      } else setMsg("Daily reminder is off.", "ok");
-      saveRem(on, time);
-    } catch (err) { $("remind").checked = false; setMsg("The reminder couldn't be set on this phone.", "bad"); saveRem(false, time); }
-  }
-  function saveRem(on, time) { rem = { on, time }; try { localStorage.setItem(REM_KEY, JSON.stringify(rem)); } catch (e) {} }
-  $("remind").onchange = applyReminder;
-  $("remindTime").onchange = () => { if ($("remind").checked) applyReminder(); else saveRem(false, $("remindTime").value); };
 
   $("date").value = todayStr();
   setType("expense");
