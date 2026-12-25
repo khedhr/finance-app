@@ -1,4 +1,4 @@
-name: Publish web app (iPhone and browser)
+name: Publish web app (iPhone)
 
 on:
   push:
