@@ -353,6 +353,19 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
 .addmore > summary { color: var(--accent); }
 .addmore > form { padding-bottom: 8px; }
 [data-page="app-settings"] { gap: 10px; }
+/* savings, each in its own currency */
+.save-totals { display: grid; gap: 2px; font-size: 1.4rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.fld { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.debt-add .wide { grid-column: 1 / -1; }
+.fld .seg { width: 100%; } .fld .seg button { flex: 1; min-height: 42px; }
+.debt-add .check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: .88rem; }
+.debt-add .check input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+#goalBox { scroll-margin: calc(var(--safe-t) + 70px) 0 calc(var(--tabh) + 14px); }
+.goals, .goals li { grid-template-columns: minmax(0, 1fr); }
+.goals .top b { min-width: 0; max-width: 100%; }
+div.goals { gap: 6px; border-top: 1px solid var(--line); padding-top: 14px; }
+.goals .acts button { min-height: 36px; }
+.goals .acts .textbtn { margin-left: auto; }
 </style>
 
 <div class="wrap">
@@ -415,7 +428,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     </section>
 
     <section class="page" data-page="debts" hidden>
-      <div class="seg-tabs" aria-label="Plans" style="width:fit-content"><a href="#debts" aria-current="page">Debts</a><a href="#goals">Savings goals</a></div>
+      <div class="seg-tabs" aria-label="Saving" style="width:fit-content"><a href="#goals">Savings</a><a href="#debts" aria-current="page">Debts</a></div>
       <section class="panel" id="debtPanel">
         <div class="panel-head"><h2>Debts</h2></div>
         <div class="debt-totals">
@@ -440,28 +453,38 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     </section>
 
     <section class="page" data-page="goals" hidden>
-      <div class="seg-tabs" aria-label="Plans" style="width:fit-content"><a href="#debts">Debts</a><a href="#goals" aria-current="page">Savings goals</a></div>
-      <div class="panel" id="saveCard">
-        <div class="stat"><span class="label">In savings</span><span class="num" id="sSave"></span>
-          <span class="small" id="sSaveNote"></span>
-          <button class="ghost" type="button" id="wdOpen" style="width:fit-content;padding:4px 12px;font-size:.85rem;margin-top:4px">Take money out</button>
-          <div id="wdRow" hidden style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-            <input id="wdAmt" inputmode="decimal" placeholder="Amount" aria-label="Amount to take out" style="width:7.5em;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:5px 8px;font-family:var(--mono)">
-            <button class="primary" type="button" id="wdGo" style="width:auto;padding:5px 12px">Take out</button>
-            <button class="ghost" type="button" id="wdCancel" style="padding:5px 10px">Cancel</button>
-          </div>
-          <span class="small" id="wdMsg" role="status"></span></div>
+      <div class="seg-tabs" aria-label="Saving" style="width:fit-content"><a href="#goals" aria-current="page">Savings</a><a href="#debts">Debts</a></div>
+      <div class="panel">
+        <div class="stat"><span class="label">In savings</span><div class="save-totals" id="sSave"></div>
+          <span class="small" id="sSaveAll"></span>
+          <span class="small" id="sSaveNote"></span></div>
       </div>
       <section class="panel">
-        <div class="panel-head"><h2>Savings goals</h2><span class="small" id="goalsNote"></span></div>
-        <details class="addmore"><summary>Add a goal</summary>
-        <form id="goalForm" novalidate class="debt-add">
-          <label style="display:grid;gap:4px;min-width:0"><span class="label">Goal</span><input id="gName" placeholder="e.g. Car" maxlength="40" autocomplete="off"></label>
-          <label style="display:grid;gap:4px;min-width:0"><span class="label">Target</span><input id="gTarget" inputmode="decimal" placeholder="0" autocomplete="off"></label>
-          <button class="primary" type="submit" style="width:auto">Add goal</button>
-        </form>
-        <p class="err" id="gErr" role="alert" style="margin:0"></p></details>
         <ul class="goals" id="goals"></ul>
+        <div class="goals" id="poolCard" hidden>
+          <div class="top"><b>Other savings</b><span class="num" id="poolAmt"></span></div>
+          <span class="small" id="poolNote" hidden>Your entries take more out of savings than they put in. Check them in Entries.</span>
+          <div class="acts"><button class="ghost" type="button" id="wdOpen">Take out</button></div>
+          <div class="acts" id="wdRow" hidden>
+            <input id="wdAmt" inputmode="decimal" placeholder="Amount" aria-label="Amount to take out">
+            <button class="primary" type="button" id="wdGo" style="width:auto">Take out</button>
+            <button class="ghost" type="button" id="wdCancel">Cancel</button>
+          </div>
+          <span class="small" id="wdMsg" role="status"></span>
+        </div>
+        <details class="addmore" id="goalBox"><summary id="goalTitle">Add a saving</summary>
+        <form id="goalForm" novalidate class="debt-add">
+          <label class="fld wide"><span class="label">Name</span><input id="gName" placeholder="e.g. Dollars at home" maxlength="40" autocomplete="off"></label>
+          <div class="fld wide"><span class="label">Currency</span><div class="seg" role="group" aria-label="Currency of this saving">
+            <button type="button" class="a" data-gcur="USD" aria-pressed="false">$ Dollar</button>
+            <button type="button" class="a" data-gcur="IQD" aria-pressed="false">IQD Dinar</button>
+          </div><span class="small" id="gCurNote" hidden>Only the currency changes. The numbers stay the same, so check them below.</span></div>
+          <label class="fld"><span class="label">I have now</span><input id="gSaved" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+          <label class="fld"><span class="label">Goal (optional)</span><input id="gTarget" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+          <label class="fld wide check" id="gPoolRow" hidden><input type="checkbox" id="gPool"><span id="gPoolText"></span></label>
+          <p class="err wide" id="gErr" role="alert" style="margin:0"></p>
+          <div class="go-row wide"><button class="primary" type="submit" id="gSaveBtn">Add saving</button><button class="ghost delbtn" type="button" id="gDel" hidden>Delete</button></div>
+        </form></details>
       </section>
     </section>
 
@@ -562,7 +585,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
   <nav class="tabbar" aria-label="Main">
     <a class="tab" href="#home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
     <a class="tab" href="#entries" data-nav="entries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Entries</span></a>
-    <a class="tab" href="#goals" data-nav="plans"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg><span>Plans</span></a>
+    <a class="tab" href="#goals" data-nav="saving"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Saving</span></a>
     <a class="tab" href="#charts" data-nav="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Charts</span></a>
   </nav>
 
@@ -702,8 +725,23 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
 
   const r2 = n => Math.round(n * 100) / 100;
   const okDate = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const okCur = c => c === "USD" || c === "IQD";
   const isMove = t => t.type === "transfer";
   const DEFAULT_ACCTS = () => [{ id: "cash", name: "Cash", start: 0 }, { id: "rt", name: "RT", start: 0 }, { id: "qi", name: "Qi", start: 0 }];
+  // A saving's balance is what it started with (base) plus the entries linked to it, so editing or deleting an entry can't leave it wrong.
+  const isSavingTx = t => (t.type === "expense" && t.cat === "savings") || (t.type === "income" && t.cat === "withdraw");
+  const goalPart = t => !isSavingTx(t) ? 0 : (t.type === "income" ? -1 : 1) * (t.goalAmt === undefined ? t.amount : Number(t.goalAmt) || 0);
+  const linked = (tx, id) => r2(tx.reduce((n, t) => t.goal === id ? n + goalPart(t) : n, 0));
+  function fixGoals(s) {
+    for (const g of s.goals) {
+      if (!Number.isFinite(g.base)) {
+        // Old versions didn't link these entries to their saving; without the link they'd be counted twice
+        for (const t of s.tx) if (!t.goal && isSavingTx(t) && t.note === (t.type === "income" ? "Taken from " : "Saved for ") + g.name) t.goal = g.id;
+        g.base = r2(g.saved - linked(s.tx, g.id));
+      }
+      g.saved = r2(g.base + linked(s.tx, g.id));
+    }
+  }
   // Makes any loaded data safe to use: from this device, from sync, or from a backup file.
   function clean(s, fb) {
     fb = fb || {};
@@ -713,7 +751,8 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     if (!s.accounts.some(a => a.id === "cash")) s.accounts.unshift({ id: "cash", name: "Cash", start: 0 });
     s.tx = (Array.isArray(s.tx) ? s.tx : []).filter(t => t && t.id && (t.type === "income" || t.type === "expense" || (t.type === "transfer" && t.to)) && Number(t.amount) > 0 && okDate(t.date)).map(t => ({ ...t, id: String(t.id), amount: Number(t.amount), cat: String(t.cat || (t.type === "income" ? "other-in" : t.type === "expense" ? "other" : "")) }));
     s.debts = (Array.isArray(s.debts) ? s.debts : []).filter(d => d && d.id && d.who && Number(d.amount) > 0).map(d => ({ ...d, id: String(d.id), who: String(d.who), dir: d.dir === "owed" ? "owed" : "owe", amount: Number(d.amount), paid: Math.max(0, Number(d.paid) || 0), date: okDate(d.date) ? d.date : todayStr() }));
-    s.goals = (Array.isArray(s.goals) ? s.goals : []).filter(g => g && g.id && g.name).map(g => ({ ...g, id: String(g.id), name: String(g.name), target: Math.max(0, Number(g.target) || 0), saved: Math.max(0, Number(g.saved) || 0) }));
+    s.goals = (Array.isArray(s.goals) ? s.goals : []).filter(g => g && g.id && g.name).map(g => ({ ...g, id: String(g.id), name: String(g.name), cur: okCur(g.cur) ? g.cur : undefined, pool: Math.max(0, Number(g.pool) || 0) || undefined, target: Math.max(0, Number(g.target) || 0), saved: Math.max(0, Number(g.saved) || 0) }));
+    fixGoals(s); s.poolAdj = Number(s.poolAdj) || 0;
     if (s.currency !== "USD" && s.currency !== "IQD") s.currency = fb.currency || "USD";
     if (!s.catEdits || typeof s.catEdits !== "object") s.catEdits = {};
     s.customCats = (Array.isArray(s.customCats) ? s.customCats : []).filter(c => c && c.id && c.name);
@@ -727,7 +766,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
   // ---- sync: the same ledger on every device you sign in on ----
   let syncRef = null, syncReady = false, syncWriting = false, syncDirty = false;
   const keepLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  const save = () => { state.updatedAt = Date.now(); keepLocal(); pushRemote(); };
+  const save = () => { fixGoals(state); state.updatedAt = Date.now(); keepLocal(); pushRemote(); };
   function setSync(k) {
     const el = document.getElementById("sideFoot"); if (!el) return;
     el.textContent = { ok: "Synced across your devices", wait: "Syncing…", slow: "Can't reach sync right now. Changes are kept on this device.", bad: "Sync failed. Changes are kept on this device.", off: "Saved on this device only" }[k] || "";
@@ -808,7 +847,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
 
   const money = (n, opts = {}) => {
     n = Number(n) || 0;
-    const v = Math.abs(n), iqd = state.currency === "IQD";
+    const v = Math.abs(n), iqd = (opts.cur || state.currency) === "IQD";
     const cents = !iqd && !opts.round && Math.round(v * 100) % 100 !== 0;
     const t = v.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
     return (n < 0 && /[1-9]/.test(t) ? "-" : "") + (iqd ? t + (opts.bare ? "" : " IQD") : "$" + t);
@@ -857,8 +896,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     renderTiles(m);
     const nowM = inMonth(ym(new Date()));
     const savedNow = sum(nowM.filter(t => t.type === "expense" && t.cat === "savings")), takenNow = sum(nowM.filter(t => t.type === "income" && t.cat === "withdraw"));
-    $("sSave").textContent = money(savingsTotal(), { round: true });
-    $("sSaveNote").textContent = savedNow || takenNow ? "This month: " + money(savedNow, { round: true }) + " put in" + (takenNow ? ", " + money(takenNow, { round: true }) + " taken out" : "") : "Nothing put aside this month yet.";
+    $("sSaveNote").textContent = savedNow || takenNow ? "This month: " + money(savedNow, { round: true }) + " put in" + (takenNow ? ", " + money(takenNow, { round: true }) + " taken out" : "") : "";
 
     // entries
     const cats = fType === "income" ? INC_CATS : fType === "expense" ? EXP_CATS : [...EXP_CATS, ...INC_CATS];
@@ -955,7 +993,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     try { localStorage.setItem(ACCT_KEY, pickedAcct); } catch (e2) {}
     const old = editingId && state.tx.find(t => t.id === editingId);
     const snap0 = old ? null : snap();
-    if (old) { unlink(old); Object.assign(old, entry); delete old.sample; relink(old); } else state.tx.push({ id: uid(), ...entry });
+    if (old) { unlink(old); if (amount !== old.amount) rescale(old, amount); Object.assign(old, entry); delete old.sample; relink(old); } else state.tx.push({ id: uid(), ...entry });
     const wasEdit = !!old, before = snap0;
     save();
     stopEdit();
@@ -1244,15 +1282,21 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
   drawCats();
 
   // an entry made by paying a debt or moving money for a goal: take its effect back off when it's deleted
+  // the amount of a linked entry was changed: work out what that is in the saving's own currency
+  function rescale(t, amount) {
+    if (!t.goal || t.goalAmt === undefined || t.goalPer === 0) return;
+    const g = state.goals.find(x => x.id === t.goal); if (!g) return;
+    if (t.goalIn === state.currency) { t.goalAmt = r2(amount * t.goalPer); return; }
+    const v = conv(amount, state.currency, goalCur(g)); if (v === null) return;
+    t.goalAmt = v; t.goalPer = v / amount; t.goalIn = state.currency;
+  }
   function unlink(t) {
     const r2 = n => Math.round(n * 100) / 100;
     if (t.debt) { const d = state.debts.find(x => x.id === t.debt); if (d) d.paid = Math.max(0, r2(d.paid - t.amount)); }
-    if (t.goal) { const g = state.goals.find(x => x.id === t.goal); if (g) g.saved = Math.max(0, r2(g.saved + (t.cat === "withdraw" ? t.amount : -t.amount))); }
   }
   function relink(t) {
     const r2 = n => Math.round(n * 100) / 100;
     if (t.debt) { const d = state.debts.find(x => x.id === t.debt); if (d) d.paid = Math.min(d.amount, r2(d.paid + t.amount)); }
-    if (t.goal) { const g = state.goals.find(x => x.id === t.goal); if (g) g.saved = Math.max(0, r2(g.saved + (t.cat === "withdraw" ? -t.amount : t.amount))); }
   }
   // ---- undo toast ----
   let toastTimer = null, undoFn = null;
@@ -1262,7 +1306,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; undoFn = null; }, 6000);
   }
   $("toastUndo").onclick = () => { const f = undoFn; undoFn = null; $("toast").hidden = true; if (f) f(); };
-  const snap = () => JSON.parse(JSON.stringify({ tx: state.tx, debts: state.debts, goals: state.goals, customCats: state.customCats || [], accounts: state.accounts }));
+  const snap = () => JSON.parse(JSON.stringify({ tx: state.tx, debts: state.debts, goals: state.goals, poolAdj: state.poolAdj || 0, customCats: state.customCats || [], accounts: state.accounts }));
   const restore = (b, after) => () => { Object.assign(state, b); buildCats(); save(); fillCats(); drawAccts(); render(); if (after) after(); };
 
   // ---- dollar rate ----
@@ -1366,7 +1410,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     try {
       const d = JSON.parse(await f.text());
       if (!d || !Array.isArray(d.tx)) throw new Error("bad");
-      pending = clean({ tx: d.tx, goals: d.goals, debts: d.debts, currency: d.currency, catEdits: d.catEdits, accounts: d.accounts, customCats: d.customCats }, { currency: state.currency });
+      pending = clean({ tx: d.tx, goals: d.goals, poolAdj: d.poolAdj, debts: d.debts, currency: d.currency, catEdits: d.catEdits, accounts: d.accounts, customCats: d.customCats }, { currency: state.currency });
       const tx = pending.tx;
       const when = d.savedAt ? " from " + new Date(d.savedAt).toLocaleDateString() : "";
       $("restoreText").textContent = "This backup" + when + " has " + tx.length + " entries. It will replace everything in the app now.";
@@ -1437,10 +1481,10 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
   };
   $("debts").onkeydown = e => { if (e.key === "Enter" && e.target.id === "payAmt") { e.preventDefault(); const b = $("debts").querySelector('[data-act="paysave"]'); if (b) b.click(); } };
   // ---- pages & menu ----
-  const TITLES = { home: "Pocket Ledger", entries: "Entries", debts: "Plans", goals: "Plans", charts: "Charts", "app-settings": "Settings" };
+  const TITLES = { home: "Pocket Ledger", entries: "Entries", debts: "Saving", goals: "Saving", charts: "Charts", "app-settings": "Settings" };
   function go(page) {
     if (!Object.prototype.hasOwnProperty.call(TITLES, page)) page = "home";
-    const tab = page === "debts" || page === "goals" ? "plans" : page;
+    const tab = page === "debts" || page === "goals" ? "saving" : page;
     document.querySelectorAll("[data-page]").forEach(el => el.hidden = el.dataset.page !== page);
     document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     $("setBtn").toggleAttribute("aria-current", page === "app-settings");
@@ -1449,6 +1493,7 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
     closeSheet(true); closeMove();
     document.documentElement.setAttribute("data-view", page);
     if (page === "app-settings") { fetchRate(false); drawAccts(); }
+    if (page === "goals") { resetGoalForm(); fetchRate(false).then(() => { if (!fundingId && !takingId) renderGoals(); }); }
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", () => go(location.hash.slice(1)));
@@ -1463,72 +1508,135 @@ details.panel > .in-panel { display: grid; grid-template-columns: minmax(0, 1fr)
   $("fCat").onchange = e => { fCat = e.target.value; render(); };
   $("fAcct").onchange = e => { fAcct = e.target.value; render(); };
 
-  // ---- savings: take money out, and goals ----
-  const savingsTotal = () => sum(state.tx.filter(t => t.type === "expense" && t.cat === "savings")) - sum(state.tx.filter(t => t.type === "income" && t.cat === "withdraw"));
+  // ---- savings: each one in its own currency ----
+  // Entries stay in the app's main currency. A saving in the other currency keeps its own amount, and the entry gets the converted one.
+  const goalCur = g => g.cur || state.currency;
+  const other = c => c === "USD" ? "IQD" : "USD";
+  const NO_RATE = "There's no dollar rate yet. Type your rate in Settings, Dollar rate, then try again.";
+  function conv(n, from, to) {
+    if (from === to) return n;
+    const rate = curRate(); if (!rate) return null;
+    return from === "USD" ? Math.max(1, Math.round(n * rate)) : Math.max(0.01, r2(n / rate));
+  }
+  // Savings entries that don't belong to one of the savings in the list
+  function poolLeft() {
+    const has = new Set(state.goals.map(g => g.id)), mine = state.tx.filter(t => !t.goal || !has.has(t.goal));
+    return r2(sum(mine.filter(t => t.type === "expense" && t.cat === "savings")) - sum(mine.filter(t => t.type === "income" && t.cat === "withdraw")) - state.goals.reduce((n, g) => n + (g.pool || 0), 0) + (state.poolAdj || 0));
+  }
+  const link = (g, n, amount) => ({ goal: g.id, goalAmt: n, goalPer: n / amount, goalIn: state.currency });
   function withdraw(n, goal) {
-    n = Math.round(n * 100) / 100;
-    if (goal) goal.saved = Math.max(0, Math.round((goal.saved - n) * 100) / 100);
-    state.tx.push({ id: uid(), type: "income", cat: "withdraw", amount: n, note: goal ? "Taken from " + goal.name : "Taken from savings", date: todayStr(), ...(goal ? { goal: goal.id } : {}) });
+    const cur = goal ? goalCur(goal) : state.currency, amount = conv(n, cur, state.currency);
+    if (amount === null) return false;
+    const foreign = cur !== state.currency;
+    state.tx.push({ id: uid(), type: "income", cat: "withdraw", amount, note: goal ? "Taken from " + goal.name + (foreign ? " (" + money(n, { cur }) + ")" : "") : "Taken from savings", date: todayStr(), ...(goal ? link(goal, n, amount) : {}) });
+    return true;
   }
   const wdMsg = (t, k) => { $("wdMsg").textContent = t; $("wdMsg").className = "small " + (k || ""); };
-  $("wdOpen").onclick = () => { $("wdRow").hidden = false; $("wdOpen").hidden = true; wdMsg(""); $("wdAmt").focus(); };
-  $("wdCancel").onclick = () => { $("wdRow").hidden = true; $("wdOpen").hidden = false; $("wdAmt").value = ""; };
+  const wdShow = on => { $("wdRow").hidden = !on; $("wdOpen").parentElement.hidden = on; $("wdAmt").value = ""; wdMsg(""); };
+  $("wdOpen").onclick = () => { wdShow(true); $("wdAmt").focus(); };
+  $("wdCancel").onclick = () => wdShow(false);
   $("wdGo").onclick = () => {
-    const n = parseAmt($("wdAmt").value);
+    const n = parseAmt($("wdAmt").value), have = Math.max(0, poolLeft());
     if (!(n > 0)) { wdMsg("Enter an amount.", "bad"); $("wdAmt").focus(); return; }
-    const have = Math.max(0, savingsTotal());
-    if (n > have) { wdMsg(have ? "You only have " + money(have) + " in savings." : "There's nothing in savings yet.", "bad"); $("wdAmt").focus(); return; }
-    withdraw(n); save(); $("wdAmt").value = ""; $("wdRow").hidden = true; $("wdOpen").hidden = false;
+    if (n > have) { wdMsg("You only have " + money(have) + " here.", "bad"); $("wdAmt").focus(); return; }
+    const before = snap();
+    withdraw(n); save(); wdShow(false);
     view = new Date(); view.setDate(1); render();
-    wdMsg("Took " + money(n) + " out of savings.", "ok");
+    toast("Took " + money(n) + " out of savings.", restore(before));
   };
   $("wdAmt").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("wdGo").click(); } };
-  let fundingId = null;
-  let takingId = null;
+  let fundingId = null, takingId = null, editGoal = null, gCur = "USD";
+  function setGCur(c) { gCur = c; document.querySelectorAll("[data-gcur]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gcur === c)); const g = state.goals.find(x => x.id === editGoal); $("gCurNote").hidden = !g || goalCur(g) === c; }
+  document.querySelectorAll("[data-gcur]").forEach(b => b.onclick = () => setGCur(b.dataset.gcur));
+  function resetGoalForm(keepOpen) {
+    editGoal = null; if (!keepOpen) $("goalBox").open = false;
+    $("gName").value = $("gSaved").value = $("gTarget").value = $("gErr").textContent = "";
+    $("goalTitle").textContent = "Add a saving"; $("gSaveBtn").textContent = "Add saving"; $("gDel").hidden = true;
+    setGCur(state.currency);
+    $("gPoolText").textContent = "Move it from Other savings (" + money(poolLeft()) + ")"; $("gPoolRow").hidden = !(poolLeft() > 0); $("gPool").checked = poolLeft() > 0;
+  }
+  // closing the box drops a half-done edit
+  $("goalTitle").onclick = () => { if ($("goalBox").open) { if (editGoal) resetGoalForm(true); } else resetGoalForm(true); };
+  const showGoalBox = () => $("goalBox").scrollIntoView({ block: "nearest" });
+  $("goalBox").ontoggle = () => { if ($("goalBox").open) showGoalBox(); };
+  function openGoalEdit(g) {
+    resetGoalForm(true); editGoal = g.id;
+    $("gName").value = g.name; $("gSaved").value = g.saved ? group(String(g.saved)) : ""; $("gTarget").value = g.target ? group(String(g.target)) : "";
+    setGCur(goalCur(g)); $("gPoolRow").hidden = true; $("gPool").checked = false;
+    $("goalTitle").textContent = "Edit " + g.name; $("gSaveBtn").textContent = "Save changes"; $("gDel").hidden = false;
+    $("goalBox").open = true;  showGoalBox();
+  }
   $("goalForm").onsubmit = e => {
     e.preventDefault();
-    const name = $("gName").value.trim(), target = parseAmt($("gTarget").value);
-    if (!name) { $("gErr").textContent = "Give the goal a name."; $("gName").focus(); return; }
-    if (!(target > 0)) { $("gErr").textContent = "Enter a target greater than zero."; $("gTarget").focus(); return; }
-    $("gErr").textContent = ""; $("gName").value = ""; $("gTarget").value = "";
-    state.goals.push({ id: uid(), name, target, saved: 0 }); save(); renderGoals();
+    const bad = (t, id) => { $("gErr").textContent = t; $(id).focus(); };
+    const name = $("gName").value.trim(), read = id => $(id).value.trim() ? parseAmt($(id).value) : 0, saved = read("gSaved"), target = read("gTarget");
+    if (!name) return bad("Give it a name.", "gName");
+    if (!(saved >= 0)) return bad("Enter the amount as a number.", "gSaved");
+    if (!(target >= 0)) return bad("Enter the goal as a number.", "gTarget");
+    const before = snap(), g = editGoal && state.goals.find(x => x.id === editGoal);
+    if (g) {
+      // A new currency renames the number, it doesn't convert it. Older entries then no longer change this saving.
+      if (gCur !== goalCur(g)) state.tx.forEach(t => { if (t.goal === g.id) { t.goalAmt = 0; t.goalPer = 0; } });
+      Object.assign(g, { name, cur: gCur, target, base: r2(saved - linked(state.tx, g.id)) });
+    } else {
+      let pool;
+      if ($("gPool").checked && saved > 0) {
+        const v = conv(saved, gCur, state.currency); if (v === null) return bad(NO_RATE, "gSaved");
+        pool = Math.min(v, Math.max(0, poolLeft())) || undefined;
+      }
+      state.goals.push({ id: uid(), name, cur: gCur, base: saved, saved, target, pool });
+    }
+    save(); resetGoalForm(); render(); toast(g ? "Saved changes." : "Added " + name + ".", restore(before));
+  };
+  $("gDel").onclick = () => {
+    const g = state.goals.find(x => x.id === editGoal); if (!g) return;
+    const before = snap(), poolWas = poolLeft();
+    state.goals = state.goals.filter(x => x !== g);
+    // What its entries put in goes back to Other savings, but never less than nothing
+    const back = r2(poolLeft() - poolWas), keep = g.saved > 0 ? Math.max(0, back) : 0;
+    state.poolAdj = r2((state.poolAdj || 0) + keep - back); save(); resetGoalForm(); render(); toast("Deleted " + g.name + ".", restore(before));
   };
   function renderGoals() {
-    const total = sum(state.goals.map(g => ({ amount: g.saved })));
-    $("goalsNote").textContent = state.goals.length ? money(total, { round: true }) + " saved in total" : "";
+    const pool = poolLeft(), main = state.currency, tot = { USD: 0, IQD: 0 };
+    for (const g of state.goals) tot[goalCur(g)] += g.saved;
+    tot[main] += pool;
+    const both = [main, other(main)].filter(c => r2(tot[c]) !== 0);
+    $("sSave").innerHTML = (both.length ? both : [main]).map(c => `<span>${money(tot[c], { cur: c })}</span>`).join("");
+    const conv2 = both.length > 1 ? conv(Math.abs(tot[other(main)]), other(main), main) : null;
+    $("sSaveAll").textContent = conv2 === null ? "" : "About " + money(tot[main] + Math.sign(tot[other(main)]) * conv2, { round: true }) + " all together, at 1 USD = " + fmt(curRate(), 0) + " IQD";
+    $("sSaveAll").hidden = !$("sSaveAll").textContent; $("sSaveNote").hidden = !$("sSaveNote").textContent;
+    $("poolCard").hidden = pool === 0; $("poolAmt").textContent = money(pool); $("poolNote").hidden = pool > 0;
+    if (pool <= 0) $("wdRow").hidden = true;
+    $("wdOpen").parentElement.hidden = pool <= 0 || !$("wdRow").hidden;
     $("goals").innerHTML = state.goals.length ? state.goals.map(g => {
-      const open = !(g.target > 0), p = open ? 0 : g.saved / g.target, done = !open && p >= 1;
-      return `<li><div class="top"><b>${done ? '<span class="pill reached">Reached</span>' : ""}${esc(g.name)}</b><span class="num">${money(g.saved, { round: true })}${open ? "" : ` <span class="small">/ ${money(g.target, { round: true })}</span>`}</span></div>
-        ${open ? "" : `<div class="meter"><i style="width:${Math.min(100, p * 100)}%"></i></div>`}
-        <div class="acts">${takingId === g.id
-          ? `<input id="takeAmt" inputmode="decimal" placeholder="Amount" aria-label="Amount to take out"><button class="primary" style="width:auto;padding:5px 12px" data-act="takesave" data-id="${g.id}">Take out</button><button class="ghost" data-act="takecancel">Cancel</button>`
-          : fundingId === g.id
-          ? `<input id="fundAmt" inputmode="decimal" placeholder="Amount" aria-label="Amount to add"><button class="primary" style="width:auto;padding:5px 12px" data-act="fundsave" data-id="${g.id}">Add</button><button class="ghost" data-act="fundcancel">Cancel</button>`
-          : `${done ? "" : `<button class="ghost" data-act="fund" data-id="${g.id}">Add money</button>`}${g.saved > 0 ? `<button class="ghost" data-act="take" data-id="${g.id}">Take out</button>` : ""}<span class="small">${open ? "No target set" : done ? "You did it!" : Math.round(p * 100) + "% there, " + money(g.target - g.saved, { round: true }) + " to go"}</span><button class="del" data-act="del" data-id="${g.id}" aria-label="Delete goal" title="Delete" style="margin-left:auto">×</button>`}</div></li>`;
-    }).join("") : `<li class="small">No goals yet. Tap Add a goal for something you're saving for, like a car or a trip.</li>`;
+      const cur = goalCur(g), m = n => money(n, { cur }), open = !(g.target > 0), p = open ? 0 : g.saved / g.target, id = esc(g.id);
+      const ask = (inp, act, word) => `<input id="${inp}" inputmode="decimal" placeholder="${cur === "USD" ? "$ amount" : "IQD amount"}" aria-label="Amount in ${cur === "USD" ? "dollars" : "dinars"}"><button class="primary" style="width:auto" data-act="${act}save" data-id="${id}">${word}</button><button class="ghost" data-act="${act}cancel">Cancel</button>`;
+      return `<li><div class="top"><b>${esc(g.name)}</b><span class="num">${m(g.saved)}</span></div>
+        ${open ? "" : `<div class="meter"><i style="width:${Math.min(100, p * 100)}%"></i></div><span class="small">${p >= 1 ? "Goal reached: " + m(g.target) : Math.floor(p * 100) + "% of " + m(g.target)}</span>`}
+        <div class="acts">${takingId === g.id ? ask("takeAmt", "take", "Take out") : fundingId === g.id ? ask("fundAmt", "fund", "Add")
+          : `<button class="ghost" data-act="fund" data-id="${id}">Add money</button>${g.saved > 0 ? `<button class="ghost" data-act="take" data-id="${id}">Take out</button>` : ""}<button class="textbtn" data-act="edit" data-id="${id}">Edit</button>`}</div></li>`;
+    }).join("") : `<li class="small">Tap Add a saving. You can keep one in dollars and one in dinars.</li>`;
     if (fundingId && $("fundAmt")) $("fundAmt").focus();
     if (takingId && $("takeAmt")) $("takeAmt").focus();
   }
   $("goals").onclick = e => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const g = state.goals.find(x => x.id === b.dataset.id), act = b.dataset.act;
-    if (act === "fund") { fundingId = g.id; takingId = null; renderGoals(); }
-    else if (act === "take") { takingId = g.id; fundingId = null; renderGoals(); }
-    else if (act === "takecancel") { takingId = null; renderGoals(); }
-    else if (act === "takesave") {
-      const n = Math.min(parseAmt($("takeAmt").value), g.saved); takingId = null;
-      if (n > 0) { withdraw(n, g); save(); render(); } else renderGoals();
+    if (act === "fund" || act === "take") { fundingId = act === "fund" ? g.id : null; takingId = act === "take" ? g.id : null; renderGoals(); }
+    else if (act === "takecancel" || act === "fundcancel") { takingId = fundingId = null; renderGoals(); }
+    else if (act === "edit") openGoalEdit(g);
+    else {
+      const add = act === "fundsave", cur = goalCur(g), before = snap(), n = parseAmt($(add ? "fundAmt" : "takeAmt").value);
+      const input = $(add ? "fundAmt" : "takeAmt");
+      if (!(n > 0)) { toast("Enter an amount."); return input.focus(); }
+      if (!add && n > g.saved) { toast("You only have " + money(g.saved, { cur }) + " in " + g.name + "."); return input.focus(); }
+      const v = conv(n, cur, state.currency); if (v === null) return toast(NO_RATE);
+      if (add) {
+        state.tx.push({ id: uid(), type: "expense", cat: "savings", amount: v, note: "Saved for " + g.name + (cur !== state.currency ? " (" + money(n, { cur }) + ")" : ""), date: todayStr(), ...link(g, n, v) });
+      } else withdraw(n, g);
+      fundingId = takingId = null; save(); render();
+      toast((add ? "Added " : "Took ") + money(n, { cur }) + (add ? " to " : " out of ") + g.name + ".", restore(before));
     }
-    else if (act === "fundcancel") { fundingId = null; renderGoals(); }
-    else if (act === "fundsave") {
-      const n = parseAmt($("fundAmt").value); fundingId = null;
-      if (n > 0) {
-        g.saved = Math.round((g.saved + n) * 100) / 100;
-        state.tx.push({ id: uid(), type: "expense", cat: "savings", amount: n, note: "Saved for " + g.name, date: todayStr(), goal: g.id });
-        save(); render();
-      } else renderGoals();
-    }
-    else if (act === "del") { const before = snap(); state.goals = state.goals.filter(x => x.id !== g.id); save(); renderGoals(); toast("Deleted goal " + g.name + ".", restore(before)); }
   };
   $("goals").onkeydown = e => { if (e.key === "Enter" && (e.target.id === "fundAmt" || e.target.id === "takeAmt")) { e.preventDefault(); const b = $("goals").querySelector('[data-act="fundsave"],[data-act="takesave"]'); if (b) b.click(); } };
 
